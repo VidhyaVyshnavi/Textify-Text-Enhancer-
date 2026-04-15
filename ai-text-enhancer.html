@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Textify - AI Text Enhancer</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0d0f;
+      --surface: #17171a;
+      --surface2: #1e1e22;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.13);
+      --accent: #c8f08a;
+      --accent-bg: rgba(200,240,138,0.07);
+      --text: #f0eeea;
+      --text-muted: #8a8885;
+      --text-dim: #5a5856;
+      --red: #f87171;
+      --font-display: "DM Serif Display", serif;
+      --font-body: "DM Sans", sans-serif;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+      width: 100%;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 52px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-icon svg { width: 20px; height: 20px; }
+    .logo-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid rgba(200,240,138,0.2);
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .tagline { margin-bottom: 40px; }
+    .tagline h1 {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 50px);
+      line-height: 1.12;
+      letter-spacing: -1px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .tagline h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .tagline p {
+      font-size: 15px;
+      color: var(--text-muted);
+      font-weight: 300;
+      max-width: 480px;
+      line-height: 1.65;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .tone-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tone-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-right: 8px;
+    }
+    .tone-btn {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tone-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+    .tone-btn.active {
+      background: var(--accent-bg);
+      border-color: rgba(200,240,138,0.35);
+      color: var(--accent);
+    }
+    .input-area {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .input-area textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1.7;
+      caret-color: var(--accent);
+    }
+    .input-area textarea::placeholder { color: var(--text-dim); }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .char-count {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .toolbar-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-clear {
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-clear:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+    .btn-enhance {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #0d0d0f;
+      border: none;
+      padding: 8px 22px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-enhance:hover:not(:disabled) {
+      background: #d8ff90;
+      transform: translateY(-1px);
+    }
+    .btn-enhance:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-enhance .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0,0,0,0.2);
+      border-top-color: #0d0d0f;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .mode-row {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+    .mode-btn {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .output-area, .diff-area {
+      padding: 24px 20px;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .output-text {
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+    .output-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .btn-action {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-action:hover {
+      background: var(--surface);
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+    .btn-action.copied {
+      color: var(--accent);
+      border-color: rgba(200,240,138,0.3);
+    }
+    .diff-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 620px) {
+      .diff-cols { grid-template-columns: 1fr; }
+    }
+    .diff-col-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+    .diff-col-label span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .diff-original .diff-col-label span { background: var(--text-dim); }
+    .diff-improved .diff-col-label span { background: var(--accent); }
+    .diff-content {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--text-muted);
+      padding: 14px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+    }
+    .diff-improved .diff-content {
+      color: var(--text);
+      border-color: rgba(200,240,138,0.15);
+      background: rgba(200,240,138,0.04);
+    }
+    .stats-bar {
+      display: flex;
+      gap: 20px;
+      padding: 12px 20px;
+      background: var(--surface2);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .stat-value.green { color: var(--accent); }
+    .stat-value.red { color: var(--red); }
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .history-section { margin-top: 36px; }
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .history-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .btn-clear-history {
+      font-family: var(--font-body);
+      font-size: 11px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+    .btn-clear-history:hover { color: var(--red); }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .history-item:hover { border-color: var(--border-hover); }
+    .history-preview {
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 300;
+    }
+    .history-meta {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .history-tone {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .history-time {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .error-box {
+      padding: 14px 16px;
+      background: rgba(248,113,113,0.07);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: var(--radius-sm);
+      color: var(--red);
+      font-size: 14px;
+      margin: 16px 20px;
+    }
+    .local-note {
+      margin-top: 32px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }    .local-note-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+    .local-note p {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+    .skeleton-line {
+      height: 14px;
+      background: linear-gradient(90deg, var(--surface2) 25%, var(--surface) 50%, var(--surface2) 75%);
+      background-size: 200% 100%;
+      border-radius: 6px;
+      animation: shimmer 1.4s infinite;
+      margin-bottom: 10px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M3 5h14M3 10h9M3 15h6" stroke="#0d0d0f" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16" cy="14" r="3" fill="#0d0d0f"/>
+            <path d="M16 12.5v1.5l1 1" stroke="white" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="logo-name">Textify</span>
+      </div>
+      <span class="badge">AI Powered</span>
+    </header>
+    <div class="tagline">
+      <h1>Write <em>better</em>,<br>effortlessly.</h1>
+      <p>Paste any text. Choose a tone. Let AI fix grammar, clarity, and style in seconds.</p>
+    </div>
+    <div class="card" id="mainCard">
+      <div class="tone-row">
+        <span class="tone-label">Tone</span>
+        <button class="tone-btn active" data-tone="professional" type="button">Professional</button>
+        <button class="tone-btn" data-tone="casual" type="button">Casual</button>
+        <button class="tone-btn" data-tone="formal" type="button">Formal</button>
+        <button class="tone-btn" data-tone="friendly" type="button">Friendly</button>
+        <button class="tone-btn" data-tone="persuasive" type="button">Persuasive</button>
+        <button class="tone-btn" data-tone="concise" type="button">Concise</button>
+        <button class="tone-btn" data-tone="academic" type="button">Academic</button>
+        <button class="tone-btn" data-tone="creative" type="button">Creative</button>
+      </div>
+      <div class="input-area">
+        <textarea id="inputText" placeholder="Paste or type your text here..." spellcheck="true"></textarea>
+      </div>
+      <div class="toolbar">
+        <span class="char-count" id="charCount">0 characters - 0 words</span>
+        <div class="toolbar-right">
+          <button class="btn-clear" id="btnClear" type="button">Clear</button>
+          <button class="btn-enhance" id="btnEnhance" type="button">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M7 1v2M7 11v2M1 7h2M11 7h2M2.93 2.93l1.41 1.41M9.66 9.66l1.41 1.41M2.93 11.07l1.41-1.41M9.66 4.34l1.41-1.41" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Enhance
+          </button>
+        </div>
+      </div>
+      <div id="outputSection" style="display:none; border-top: 1px solid var(--border);">
+        <div class="mode-row">
+          <button class="mode-btn active" data-mode="enhanced" type="button">Enhanced</button>
+          <button class="mode-btn" data-mode="diff" type="button">Side by Side</button>
+        </div>
+        <div id="skeleton" style="padding:24px 20px; display:none;">
+          <div class="skeleton-line" style="width:95%"></div>
+          <div class="skeleton-line" style="width:80%"></div>
+          <div class="skeleton-line" style="width:88%"></div>
+          <div class="skeleton-line" style="width:60%"></div>
+        </div>
+        <div class="error-box" id="errorBox" style="display:none;"></div>
+        <div class="output-area" id="enhancedView" style="display:none;">
+          <div class="output-text" id="outputText"></div>
+          <div class="output-actions">
+            <button class="btn-action" id="btnCopy" type="button">Copy</button>
+            <button class="btn-action" id="btnReuseAsInput" type="button">Use as Input</button>
+            <button class="btn-action" id="btnDownload" type="button">Download</button>
+          </div>
+        </div>
+        <div class="diff-area" id="diffView" style="display:none;">
+          <div class="diff-cols">
+            <div class="diff-col diff-original">
+              <div class="diff-col-label"><span></span>Original</div>
+              <div class="diff-content" id="diffOriginal"></div>
+            </div>
+            <div class="diff-col diff-improved">
+              <div class="diff-col-label"><span></span>Improved</div>
+              <div class="diff-content" id="diffImproved"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stats-bar" id="statsBar" style="display:none;">
+          <div class="stat">
+            <span class="stat-value" id="statWords">-</span>
+            <span class="stat-label">Words</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="statChars">-</span>
+            <span class="stat-label">Characters</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="statDiff">-</span>
+            <span class="stat-label">Word Delta</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value" id="statTone">-</span>
+            <span class="stat-label">Tone</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="local-note">
+      <div class="local-note-title">Local Mode</div>
+      <p>This version works without any API key. Text is improved directly in the browser with built-in cleanup rules and tone-based formatting.</p>
+    </div>
+    <div class="history-section" id="historySection" style="display:none;">
+      <div class="history-header">
+        <span class="history-title">Recent Enhancements</span>
+        <button class="btn-clear-history" id="btnClearHistory" type="button">Clear all</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+  <footer>Textify - Frontend-only mode with separate JavaScript behavior</footer>
+  <script src="ai-text-enhancer.js"></script>
+</body>
+</html>

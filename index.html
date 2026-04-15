@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Textify - Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0f;
+      --surface: rgba(23, 23, 26, 0.88);
+      --surface-strong: #17171a;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.16);
+      --accent: #c8f08a;
+      --accent-soft: rgba(200,240,138,0.08);
+      --text: #f0eeea;
+      --text-muted: #9b9894;
+      --text-dim: #66635f;
+      --shadow: 0 30px 80px rgba(0,0,0,0.45);
+      --font-display: "DM Serif Display", serif;
+      --font-body: "DM Sans", sans-serif;
+      --radius-xl: 28px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at top left, rgba(200,240,138,0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,0.05), transparent 22%),
+        linear-gradient(180deg, #0b0b0d 0%, #121215 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 42px 42px;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 22px 80px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 54px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #0d0d0f;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 25px rgba(200,240,138,0.2);
+    }
+
+    .brand-mark svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: -0.4px;
+    }
+
+    .topbar-badge {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(200,240,138,0.22);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-copy,
+    .hero-panel,
+    .feature-card,
+    .info-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      border-radius: var(--radius-xl);
+      padding: 42px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -40px;
+      top: -60px;
+      background: radial-gradient(circle, rgba(200,240,138,0.15), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(200,240,138,0.7);
+    }
+
+    .hero-copy h1 {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 7vw, 76px);
+      line-height: 0.98;
+      letter-spacing: -1.8px;
+      margin-bottom: 18px;
+      max-width: 10ch;
+    }
+
+    .hero-copy h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero-copy p {
+      max-width: 52ch;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1.75;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0d0d0f;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary:hover {
+      background: #d8ff90;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.02);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+    }
+
+    .hero-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-point {
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .hero-panel {
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .panel-tag {
+      display: inline-flex;
+      width: fit-content;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .sample-block {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--surface-strong);
+    }
+
+    .sample-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .sample-body {
+      padding: 16px 14px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .sample-body strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini-stat {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+    }
+
+    .mini-stat-value {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .mini-stat-label {
+      color: var(--text-dim);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .section {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card,
+    .info-card {
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(200,240,138,0.08);
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .feature-card h2,
+    .info-card h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .feature-card p,
+    .info-card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .info-card a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .info-card a:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .section {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy,
+      .hero-panel,
+      .feature-card,
+      .info-card {
+        padding: 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 18px 16px 54px;
+      }
+
+      .topbar {
+        margin-bottom: 32px;
+      }
+
+      .hero-copy h1 {
+        font-size: 42px;
+      }
+
+      .hero-actions,
+      .mini-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .mini-stats {
+        display: grid;
+      }
+
+      .btn,
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M3 5h14M3 10h9M3 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16" cy="14" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name">Textify</span>
+      </div>
+      <span class="topbar-badge">Smart Writing Flow</span>
+    </div>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Cleaner writing starts here
+        </div>
+        <h1>Rewrite with <em>clarity</em> and confidence.</h1>
+        <p>Textify helps you turn rough drafts into polished writing with tone-aware AI enhancement, quick comparisons, and a focused interface that feels fast from the first click.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="ai-text-enhancer.html">Open Text Enhancer</a>
+          <a class="btn btn-secondary" href="#features">See Features</a>
+        </div>
+        <div class="hero-points">
+          <span class="hero-point">Tone switching</span>
+          <span class="hero-point">Side-by-side view</span>
+          <span class="hero-point">Copy and download</span>
+          <span class="hero-point">Recent history</span>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <span class="panel-tag">Preview</span>
+        <div class="sample-block">
+          <div class="sample-head">
+            <span>Before</span>
+            <span>Draft</span>
+          </div>
+          <div class="sample-body">i want to send this mail tomorrow but it still not sounds good and maybe there are grammar mistakes.</div>
+        </div>
+        <div class="sample-block">
+          <div class="sample-head">
+            <span>After</span>
+            <span>Improved</span>
+          </div>
+          <div class="sample-body"><strong>I want to send this email tomorrow, but it still does not sound polished and may contain grammatical mistakes.</strong></div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span class="mini-stat-value">8</span>
+            <span class="mini-stat-label">Tones</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-value">2</span>
+            <span class="mini-stat-label">Views</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-value">1</span>
+            <span class="mini-stat-label">Click Start</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section" id="features">
+      <article class="feature-card">
+        <div class="feature-icon">A</div>
+        <h2>Focused Enhancing</h2>
+        <p>Paste text, choose a tone, and get a cleaner result without navigating cluttered menus or extra setup screens.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">B</div>
+        <h2>Fast Comparison</h2>
+        <p>Switch between enhanced output and side-by-side mode to see exactly how your wording improved.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">C</div>
+        <h2>Reusable Workflow</h2>
+        <p>Copy the result, download it, or send it back into the editor again for another refinement pass.</p>
+      </article>
+    </section>
+
+    <section class="section">
+      <article class="info-card">
+        <h2>How To Start</h2>
+        <p>Open the enhancer, save your API key once, paste your text, then click enhance. Your recent activity stays available in the same interface for quick reuse.</p>
+      </article>
+
+      <article class="info-card">
+        <h2>Connected Screen</h2>
+        <p>The main tool lives at <a href="ai-text-enhancer.html">ai-text-enhancer.html</a> and is already wired as the primary experience from this landing page.</p>
+      </article>
+
+      <article class="info-card">
+        <h2>Project Style</h2>
+        <p>This home screen matches the same dark editorial theme as the enhancer so the overall product feels consistent and intentional.</p>
+      </article>
+    </section>
+
+    <div class="footer">Textify home page linked to the main enhancer experience</div>
+  </main>
+</body>
+</html>
